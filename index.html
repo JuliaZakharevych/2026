@@ -215,11 +215,37 @@ function onScroll(){
   document.querySelectorAll('.step').forEach(function(d,i){var b=d.querySelector('.card').getBoundingClientRect();if(b.top+frameTop<mid)best=i});
   setStep(best);
 }
-window.addEventListener('message',function(e){var m=e.data;if(m&&m.kiScroll===SLUG){var nv=m.vh;frameTop=m.top;if(Math.abs(nv-vh)>40){vh=nv;layout();goTo(STEPS[active<0?0:active].view,true)}onScroll()}});
+var lastMsg=0;window.addEventListener('message',function(e){var m=e.data;if(m&&m.kiScroll===SLUG){lastMsg=Date.now();var nv=m.vh;frameTop=m.top;if(Math.abs(nv-vh)>40){vh=nv;layout();goTo(STEPS[active<0?0:active].view,true)}onScroll()}});
 window.addEventListener('scroll',onScroll,{passive:true});
+// Fallback when the host page has no helper script: 1-px sentinels every 8 px tell us,
+// via IntersectionObserver (works cross-origin), which part of the section is on screen.
+var sentIO=null,vis={},vhL=0,SP=8;
+function buildSentinels(){
+  if(!inFrame||!('IntersectionObserver' in window))return;
+  if(sentIO)sentIO.disconnect();vis={};
+  var old=document.getElementById('sent');if(old)old.remove();
+  var box=document.createElement('div');box.id='sent';box.style.cssText='position:absolute;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';
+  sc.appendChild(box);
+  var H=sc.offsetHeight,els=[];
+  for(var y=0;y<H;y+=SP){var s=document.createElement('div');s.style.cssText='position:absolute;left:0;width:1px;height:1px;top:'+y+'px';s._y=y;box.appendChild(s);els.push(s)}
+  sentIO=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting)vis[e.target._y]=1;else delete vis[e.target._y]});
+    if(Date.now()-lastMsg<1500)return;
+    var ys=Object.keys(vis).map(Number);if(!ys.length)return;
+    var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys)+SP,H2=sc.offsetHeight;
+    if(lo>0&&hi<H2)vhL=hi-lo;
+    var nv=vhL||800;
+    var secTop=lo>0?-lo:(nv-hi);
+    frameTop=secTop-sc.getBoundingClientRect().top;
+    if(Math.abs(nv-vh)>40){vh=nv;layout();goTo(STEPS[active<0?0:active].view,true);setTimeout(buildSentinels,50);return}
+    onScroll();
+  });
+  els.forEach(function(s){sentIO.observe(s)});
+}
+
 window.addEventListener('resize',function(){if(!inFrame)vh=window.innerHeight;layout();goTo(STEPS[active<0?0:active].view,true);onScroll()});
 if(inFrame)vh=Math.min(vh,800);
-layout();setStep(0);goTo(STEPS[0].view,true);onScroll();
+layout();setStep(0);goTo(STEPS[0].view,true);onScroll();setTimeout(buildSentinels,100);
 // auto-height for the KI iframe snippet
 (function(){var last=0;function send(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;try{window.parent.postMessage({kiEmbed:SLUG,height:h},"*")}catch(e){}}}
 window.addEventListener("load",send);window.addEventListener("resize",send);if(window.ResizeObserver)new ResizeObserver(send).observe(document.body);setTimeout(send,300)})();
