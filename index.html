@@ -22,6 +22,10 @@ h1{font-size:32px;line-height:40px;font-weight:700;margin:0 0 8px}
 #map{width:100%;height:100%;display:block}
 #steps{position:relative;z-index:2;pointer-events:none;margin-top:-100vh;margin-top:-100svh}
 #tail{height:100vh;height:100svh}
+html.emb,html.emb body{overflow:hidden;height:100%}
+html.emb #steps{position:absolute;left:0;right:0;top:0;margin-top:0;will-change:transform}
+html.emb #scrolly{height:100vh;height:100svh;overflow:hidden}
+html.emb #tail{position:absolute;visibility:hidden}
 .step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;justify-content:center;padding:0 24px 32px}
 .card{pointer-events:auto;width:420px;background:#fff;border-radius:4px;padding:16px 20px 18px;box-shadow:0 2px 12px rgba(17,24,39,.12);opacity:.35;transition:opacity .3s}
 .step.on .card{opacity:1}
@@ -219,7 +223,13 @@ var qd=false;function queue(){if(qd)return;qd=true;requestAnimationFrame(functio
 window.addEventListener('scroll',queue,{passive:true});
 var lastW=window.innerWidth;
 window.addEventListener('resize',function(){var hv=window.innerHeight;var w=window.innerWidth;if(w!==lastW||Math.abs(hv-vh)>120){lastW=w;vh=hv;goTo(STEPS[active<0?0:active].view,true)}queue()});
-window.addEventListener('message',function(e){var m=e.data;if(m&&m.kiProg===SLUG){var max=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,Math.round(Math.max(0,Math.min(1,m.p))*max))}});
+// Embedded: the iframe is pinned on the host page; we move the card track by the host's scroll progress
+// (no internal scrolling, so it works the same in every browser, including iOS Safari).
+var track=document.getElementById('steps'),embedded=false,prog=0;
+function placeTrack(){var max=track.offsetHeight+document.getElementById('tail').offsetHeight-window.innerHeight;track.style.transform='translate3d(0,'+(-Math.round(prog*Math.max(0,max)))+'px,0)';onScroll()}
+window.addEventListener('message',function(e){var m=e.data;if(m&&m.kiProg===SLUG){
+  if(!embedded){embedded=true;document.documentElement.classList.add('emb')}
+  prog=Math.max(0,Math.min(1,+m.p||0));requestAnimationFrame(placeTrack)}});
 setStep(0);goTo(STEPS[0].view,true);onScroll();
 </script>
 </body>
