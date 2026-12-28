@@ -76,7 +76,7 @@ var labs=[];
 function lab(txt,xy,cls,size,minK,dx,dy,anchor){var t=el('text',{x:xy[0],y:xy[1],'class':cls,'text-anchor':anchor||'start'});t.textContent=txt;labs.push({t:t,x:xy[0],y:xy[1],s:size,minK:minK||0,dx:dx||0,dy:dy||0,cls:cls,anchor:anchor||'start'});return t}
 G.oblLab2.forEach(function(o){var c='obl'+(o[4]?' occ':''),OS=window.innerWidth<600?12:16;lab(o[0],[o[1],o[2]],c,OS,0,0,-3,'middle');labs[labs.length-1].step=o[3];lab('OBLAST',[o[1],o[2]],c,OS,0,0,OS,'middle');labs[labs.length-1].step=o[3];});
 var rivs=[],ri=0;G.rivPath.forEach(function(rr){var n=rr[0];var pid='rv'+(ri++);el('path',{id:pid,d:rr[1],fill:'none'},defs);var tt=el('text',{'class':'riv'});var tp=el('textPath',{href:'#'+pid,startOffset:'50%','text-anchor':'middle'},tt);tp.textContent=n;if(n!=='Siverskyi Donets')rivs.push({t:tt,s:14,minK:2.5,n:n});else tt.setAttribute('display','none');});
-[['BLACK SEA',30.5,44.85,'introD','sea','end'],['BLACK SEA',35.2,44.5,'introM','sea'],['Dnipro',33.75,49.15,'introD','riv'],['Dnipro',33.75,49.15,'introM','riv'],['Siverskyi Donets',36.75,49.5,'introD','riv'],['Siverskyi Donets',36.75,49.5,'introM','riv']].forEach(function(q){var p=proj(q[1],q[2]);var t=lab(q[0],p,q[4],q[4]==='sea'?16:14,0,0,0,q[5]||'middle');labs[labs.length-1].intro=q[3];if(q[4]==='sea')t.setAttribute('letter-spacing','.12em')});
+
 (function(){var p=proj(37.70,48.962);lab('Siverskyi Donets',p,'riv',14,0,0,-5,'middle');labs[labs.length-1].step='vivaldi';})();
 var dots=[],TIER=[0,2,4,7];
 var CITY_POS={Sloviansk:[8,-6],Kramatorsk:[8,12],Kyiv:[0,-11,'middle'],Ternuvate:[-8,4,'end'],Pokrovske:[-8,4,'end'],Zaliznychne:[-8,4,'end'],Novomykolaivka:[-8,4,'end'],Pechenihy:[-8,12,'end'],Chuhuiv:[-8,4,'end'],Siversk:[8,12],Rubizhne:[8,12],Bakhmut:[8,12]};
